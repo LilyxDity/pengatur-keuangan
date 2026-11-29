@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<!-- ✏️ BISA DIUBAH: lebar tampilan di HP. viewport ini bikin halaman pas di layar HP. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pengatur Keuangan</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Hiasan latar: gelembung warna ala anime yang melayang (digerakkan lewat CSS) -->
+<!-- ✏️ BISA DIUBAH: warna dan jumlah gelembung — tambah/hapus <span class="orb"> di sini. -->
+<div class="latar" aria-hidden="true">
+  <span class="orb orb-1"></span>
+  <span class="orb orb-2"></span>
+  <span class="orb orb-3"></span>
+  <span class="orb orb-4"></span>
+  <span class="orb orb-5"></span>
+</div>
+
+<!-- ======== HEADER ======== -->
+<header class="header">
+  <div class="header-top">
+    <div>
+      <!-- ✏️ BISA DIUBAH: nama aplikasi yang tampil di atas. -->
+      <h1>✨ Pengatur Keuangan ✨</h1>
+      <p class="subtitle">Teman keuanganmu yang imut 🌸</p>
+    </div>
+    <!-- ✏️ BISA DIUBAH: ganti emoji avatar di bawah ini sesukamu. -->
+    <div class="avatar">🎀</div>
+  </div>
+  <!-- Navigasi bulan: semua angka (transaksi, anggaran, arus kas) mengikuti bulan ini -->
+  <div class="month-nav">
+    <button id="btnBulanPrev" aria-label="Bulan sebelumnya">‹</button>
+    <span id="labelBulan">November 2026</span>
+    <button id="btnBulanNext" aria-label="Bulan berikutnya">›</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ======== HALAMAN: BERANDA ======== -->
+  <section id="page-beranda" class="page aktif">
+    <!-- Kartu kekayaan bersih -->
+    <div class="card kartu-bersih">
+      <p class="label-kecil">Kekayaan Bersih (Semua Dompet)</p>
+      <p class="angka-besar" id="kekayaanBersih">Rp 0</p>
+      <p class="label-kecil" id="infoDompet">0 dompet</p>
+    </div>
+
+    <!-- Skor Kesehatan Finansial -->
+    <div class="card">
+      <h2>Skor Kesehatan Finansial</h2>
+      <div class="skor-wrap">
+        <!-- Cincin skor digambar lewat SVG, angkanya diisi JavaScript -->
+        <!-- ✏️ BISA DIUBAH: warna gradasi cincin skor (stop-color di bawah). -->
+        <svg class="cincin" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="gradSkor" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff7ad9"/>
+              <stop offset="55%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#60a5fa"/>
+            </linearGradient>
+          </defs>
+          <circle class="cincin-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="cincin-isi" id="cincinSkor" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="skor-tengah">
+          <span id="skorAngka">0</span>
+          <small>/ 100</small>
+          <p id="skorLabel">—</p>
+        </div>
+      </div>
+      <!-- Rincian faktor penilai skor -->
+      <ul class="faktor" id="daftarFaktor"></ul>
+    </div>
+
+    <!-- Arus kas bulan ini vs bulan lalu -->
+    <div class="card">
+      <h2>Arus Kas Bulan Ini</h2>
+      <div class="arus-kas">
+        <div class="arus masuk">
+          <p class="label-kecil">Pemasukan</p>
+          <p class="angka-masuk" id="pemasukanBulan">Rp 0</p>
+          <p class="label-kecil" id="pemasukanLalu"></p>
+        </div>
+        <div class="arus keluar">
+          <p class="label-kecil">Pengeluaran</p>
+          <p class="angka-keluar" id="pengeluaranBulan">Rp 0</p>
+          <p class="label-kecil" id="pengeluaranLalu"></p>
+        </div>
+      </div>
+      <p class="sisa" id="sisaBulan"></p>
+    </div>
+
+    <!-- Grafik 6 bulan terakhir (batang sederhana, tanpa library) -->
+    <div class="card">
+      <h2>Grafik 6 Bulan Terakhir</h2>
+      <div class="grafik" id="grafik6Bulan"></div>
+      <p class="label-kecil tengah">Batang hijau = pemasukan, merah = pengeluaran</p>
+    </div>
+
+    <!-- Pengeluaran per kategori bulan ini -->
+    <div class="card">
+      <h2>Pengeluaran per Kategori</h2>
+      <ul class="daftar" id="pengeluaranKategori"></ul>
+    </div>
+  </section>
+
+  <!-- ======== HALAMAN: TRANSAKSI ======== -->
+  <section id="page-transaksi" class="page">
+    <div class="baris-judul">
+      <h2>Transaksi</h2>
+      <button class="tombol-kecil" id="btnKelolaKategori">🏷️ Kategori</button>
+    </div>
+    <!-- Cari transaksi berdasarkan catatan / kategori -->
+    <input type="search" id="cariTransaksi" placeholder="🔍 Cari transaksi...">
+    <!-- Catat Cepat: ketik bebas, misal "makan mie ayam 35k blu" -->
+    <button class="tombol tombol-catatan" id="btnCatatCepat">✨ Catat Cepat (ketik bebas)</button>
+    <div id="daftarTransaksi"></div>
+    <p class="kosong" id="transaksiKosong" hidden>Belum ada transaksi di bulan ini. Ketuk tombol + di bawah untuk mencatat.</p>
+  </section>
+
+  <!-- ======== HALAMAN: ANGGARAN ======== -->
+  <section id="page-anggaran" class="page">
+    <div class="baris-judul">
+      <h2>Anggaran Bulanan</h2>
+      <button class="tombol-kecil" id="btnTambahAnggaran">+ Tambah</button>
+    </div>
+    <p class="label-kecil">Batas pengeluaran per kategori untuk bulan yang sedang dipilih.</p>
+    <div id="daftarAnggaran"></div>
+    <p class="kosong" id="anggaranKosong" hidden>Belum ada anggaran. Ketuk "+ Tambah" untuk membuat batas per kategori.</p>
+  </section>
+
+  <!-- ======== HALAMAN: TUJUAN ======== -->
+  <section id="page-tujuan" class="page">
+    <div class="baris-judul">
+      <h2>Tujuan Tabungan</h2>
+      <button class="tombol-kecil" id="btnTambahTujuan">+ Tambah</button>
+    </div>
+    <div id="daftarTujuan"></div>
+    <p class="kosong" id="tujuanKosong" hidden>Belum ada tujuan. Buat tujuan pertamamu, misal "Dana Darurat" atau "Kado Ultah Mama".</p>
+  </section>
+
+  <!-- ======== HALAMAN: DOMPET ======== -->
+  <section id="page-dompet" class="page">
+    <div class="baris-judul">
+      <h2>Dompet</h2>
+      <button class="tombol-kecil" id="btnTambahDompet">+ Tambah</button>
+    </div>
+    <div id="daftarDompet"></div>
+    <p class="kosong" id="dompetKosong" hidden>Belum ada dompet. Tambah dompet pertamamu, misal rekening bank atau e-wallet.</p>
+  </section>
+
+</main>
+
+<!-- ======== NAVIGASI BAWAH ======== -->
+<!-- ✏️ BISA DIUBAH: urutan dan label menu bawah. Ikon tombol tengah (+) juga bisa diganti. -->
+<nav class="nav-bawah">
+  <button data-page="beranda" class="nav-aktif">🏠<span>Beranda</span></button>
+  <button data-page="transaksi">⇄<span>Transaksi</span></button>
+  <button id="navTambah" class="nav-tambah" aria-label="Tambah transaksi">+</button>
+  <button data-page="anggaran">🎯<span>Anggaran</span></button>
+  <button data-page="tujuan">⭐<span>Tujuan</span></button>
+  <button data-page="dompet">👛<span>Dompet</span></button>
+</nav>
+
+<!-- ======== MODAL: FORM TRANSAKSI (tambah & ubah) ======== -->
+<div class="modal" id="modalTransaksi" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3 id="judulModalTransaksi">Tambah Transaksi</h3>
+      <button class="tombol-tutup" data-tutup="modalTransaksi">✕</button>
+    </div>
+    <form id="formTransaksi">
+      <input type="hidden" id="trxId">
+      <!-- Pilihan jenis: Pemasukan / Pengeluaran -->
+      <div class="pilihan-jenis">
+        <button type="button" id="jenisKeluar" class="jenis aktif-keluar">Pengeluaran</button>
+        <button type="button" id="jenisMasuk" class="jenis">Pemasukan</button>
+      </div>
+      <label>Jumlah (Rp)
+        <input type="number" id="trxJumlah" min="0" step="100" placeholder="misal 35000" required>
+      </label>
+      <label>Kategori
+        <select id="trxKategori"></select>
+      </label>
+      <label>Dompet
+        <select id="trxDompet"></select>
+      </label>
+      <label>Tanggal
+        <input type="date" id="trxTanggal" required>
+      </label>
+      <label>Catatan
+        <input type="text" id="trxCatatan" placeholder="misal: makan mie ayam" maxlength="100">
+      </label>
+      <button type="submit" class="tombol tombol-simpan">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======== MODAL: CATAT CEPAT ======== -->
+<div class="modal" id="modalCatatCepat" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3>✨ Catat Cepat</h3>
+      <button class="tombol-tutup" data-tutup="modalCatatCepat">✕</button>
+    </div>
+    <p class="label-kecil">Ketik bebas, contoh: <b>"makan mie ayam 35k blu"</b> atau <b>"gaji 5jt bca"</b>. Aplikasi akan menebak jumlah, dompet, dan kategorinya.</p>
+    <input type="text" id="inputCatatCepat" placeholder="misal: kopi 18k gopay" maxlength="120">
+    <button class="tombol tombol-simpan" id="btnUbahJadiTransaksi">Ubah jadi Transaksi</button>
+    <!-- Draf hasil tebakan, bisa diperiksa dan diubah sebelum disimpan -->
+    <div id="drafCatatCepat" hidden>
+      <h4>Draf transaksi (periksa dulu ya):</h4>
+      <div id="isiDraf"></div>
+      <div class="baris-tombol">
+        <button class="tombol tombol-simpan" id="btnSimpanDraf">Simpan</button>
+        <button class="tombol tombol-batal" id="btnBuangDraf">Buang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== MODAL: FORM DOMPET (tambah & ubah, bisa pakai foto) ======== -->
+<div class="modal" id="modalDompet" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3 id="judulModalDompet">Tambah Dompet</h3>
+      <button class="tombol-tutup" data-tutup="modalDompet">✕</button>
+    </div>
+    <form id="formDompet">
+      <input type="hidden" id="dompetId">
+      <label>Nama dompet
+        <input type="text" id="dompetNama" placeholder="misal: Blu, Gopay, BCA" maxlength="30" required>
+      </label>
+      <label>Jenis
+        <select id="dompetJenis">
+          <!-- ✏️ BISA DIUBAH: daftar jenis dompet. -->
+          <option value="Bank">🏦 Bank</option>
+          <option value="E-Wallet">📱 E-Wallet</option>
+          <option value="Tunai">💵 Tunai</option>
+          <option value="PayLater">💳 PayLater</option>
+          <option value="Investasi">📈 Investasi</option>
+        </select>
+      </label>
+      <label>Saldo awal (Rp)
+        <input type="number" id="dompetSaldoAwal" min="0" step="1000" value="0">
+      </label>
+      <p class="label-kecil">Saldo terkini = saldo awal + pemasukan − pengeluaran di dompet ini.</p>
+
+      <!-- FOTO DOMPET: dua cara — pilih file, atau tempel link foto -->
+      <fieldset class="foto-dompet">
+        <legend>Foto dompet (opsional)</legend>
+        <div class="pratinjau-foto" id="pratinjauFotoDompet">Belum ada foto</div>
+        <label class="tombol tombol-kecil">📁 Pilih dari galeri
+          <input type="file" id="dompetFotoFile" accept="image/*" hidden>
+        </label>
+        <p class="label-kecil">Atau pakai link foto:</p>
+        <div class="baris-link">
+          <input type="url" id="dompetFotoLink" placeholder="https://contoh.com/foto.jpg">
+          <button type="button" class="tombol-kecil" id="btnPakaiLinkFoto">Pakai Link</button>
+        </div>
+        <p class="label-kecil">Foto dari link akan disimpan sebagai salinan di aplikasi, jadi tetap tampil walau link aslinya hilang. Maksimal 2 MB.</p>
+        <button type="button" class="tombol-kecil tombol-batal" id="btnHapusFotoDompet" hidden>Hapus foto</button>
+      </fieldset>
+
+      <label>Warna (dipakai kalau tanpa foto)
+        <span class="pilihan-warna" id="pilihanWarnaDompet"></span>
+      </label>
+      <button type="submit" class="tombol tombol-simpan">Simpan</button>
+      <button type="button" class="tombol tombol-hapus" id="btnHapusDompet" hidden>Hapus Dompet</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======== MODAL: FORM ANGGARAN ======== -->
+<div class="modal" id="modalAnggaran" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3>Atur Anggaran</h3>
+      <button class="tombol-tutup" data-tutup="modalAnggaran">✕</button>
+    </div>
+    <form id="formAnggaran">
+      <label>Kategori pengeluaran
+        <select id="anggaranKategori"></select>
+      </label>
+      <label>Batas per bulan (Rp)
+        <input type="number" id="anggaranBatas" min="0" step="1000" placeholder="misal 1900000" required>
+      </label>
+      <button type="submit" class="tombol tombol-simpan">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======== MODAL: FORM TUJUAN TABUNGAN ======== -->
+<div class="modal" id="modalTujuan" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3 id="judulModalTujuan">Tambah Tujuan</h3>
+      <button class="tombol-tutup" data-tutup="modalTujuan">✕</button>
+    </div>
+    <form id="formTujuan">
+      <input type="hidden" id="tujuanId">
+      <label>Nama tujuan
+        <input type="text" id="tujuanNama" placeholder="misal: Dana Darurat" maxlength="40" required>
+      </label>
+      <label>Target (Rp)
+        <input type="number" id="tujuanTarget" min="0" step="1000" placeholder="misal 10000000" required>
+      </label>
+      <label>Tenggat
+        <input type="date" id="tujuanTenggat">
+      </label>
+      <label>Ikon (emoji)
+        <input type="text" id="tujuanIkon" placeholder="misal: 🏠" maxlength="4" value="🎯">
+      </label>
+      <button type="submit" class="tombol tombol-simpan">Simpan</button>
+      <button type="button" class="tombol tombol-hapus" id="btnHapusTujuan" hidden>Hapus Tujuan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======== MODAL: TAMBAH / AMBIL TABUNGAN (untuk satu tujuan) ======== -->
+<div class="modal" id="modalTabung" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3 id="judulModalTabung">Tabung</h3>
+      <button class="tombol-tutup" data-tutup="modalTabung">✕</button>
+    </div>
+    <form id="formTabung">
+      <input type="hidden" id="tabungTujuanId">
+      <input type="hidden" id="tabungArah" value="tambah">
+      <label>Jumlah (Rp)
+        <input type="number" id="tabungJumlah" min="0" step="1000" placeholder="misal 500000" required>
+      </label>
+      <label>Dari dompet
+        <select id="tabungDompet"></select>
+      </label>
+      <p class="label-kecil">Menabung memindahkan uang dari dompet ke tujuan (dicatat sebagai pengeluaran "Tabungan"). Mengambil mengembalikan uang ke dompet.</p>
+      <button type="submit" class="tombol tombol-simpan" id="btnSimpanTabung">Simpan</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======== MODAL: KELOLA KATEGORI ======== -->
+<div class="modal" id="modalKategori" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3>Kelola Kategori</h3>
+      <button class="tombol-tutup" data-tutup="modalKategori">✕</button>
+    </div>
+    <form id="formKategori">
+      <input type="hidden" id="kategoriId">
+      <label>Nama kategori
+        <input type="text" id="kategoriNama" placeholder="misal: Jajan" maxlength="30" required>
+      </label>
+      <label>Jenis
+        <select id="kategoriJenis">
+          <option value="pengeluaran">Pengeluaran</option>
+          <option value="pemasukan">Pemasukan</option>
+        </select>
+      </label>
+      <label>Ikon (emoji)
+        <input type="text" id="kategoriIkon" placeholder="misal: 🍟" maxlength="4" value="📦">
+      </label>
+      <button type="submit" class="tombol tombol-simpan">Simpan Kategori</button>
+    </form>
+    <h4>Daftar kategori</h4>
+    <ul class="daftar" id="daftarKategori"></ul>
+  </div>
+</div>
+
+<!-- GSAP lewat CDN untuk animasi yang halus (transisi tab, kartu masuk, angka naik). -->
+<!-- ✏️ BISA DIUBAH: kalau mau tanpa animasi GSAP, hapus baris ini — aplikasi tetap jalan normal. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
