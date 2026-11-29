@@ -1,0 +1,336 @@
+/* ============================================================
+   PENGATUR KEUANGAN — style.css
+   Gaya: anime, warna cerah, liquid glass (kaca cair)
+   - Panel transparan + blur + kilau + sudut membulat
+   - Responsive: HP, tablet, desktop
+   - Scroll halus di seluruh aplikasi
+   - Animasi ringan (transform & opacity saja) supaya lancar di HP
+   Semua komentar berbahasa Indonesia. Cari "✏️ BISA DIUBAH"
+   untuk baris yang paling mudah kamu otak-atik.
+   ============================================================ */
+
+/* ---------- 1. PENGATURAN DASAR ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ✏️ BISA DIUBAH: palet warna utama aplikasi. */
+:root {
+  --pink: #ff7ad9;
+  --ungu: #a78bfa;
+  --biru: #60a5fa;
+  --mint: #34d399;
+  --kuning: #fbbf24;
+  --koral: #fb7185;
+  --teks: #3b2d4d;
+  --teks-muda: #7c6a94;
+  --kaca: rgba(255, 255, 255, 0.55);
+  --kaca-kuat: rgba(255, 255, 255, 0.78);
+  --garis-kaca: rgba(255, 255, 255, 0.75);
+  --bayangan: 0 8px 32px rgba(147, 112, 219, 0.25);
+  --bayangan-kecil: 0 4px 16px rgba(147, 112, 219, 0.18);
+  --radius: 24px;
+  --radius-kecil: 16px;
+  --gradasi-utama: linear-gradient(135deg, #ff7ad9, #a78bfa 55%, #60a5fa);
+  --gradasi-masuk: linear-gradient(135deg, #34d399, #60a5fa);
+  --gradasi-keluar: linear-gradient(135deg, #fb7185, #fbbf24);
+}
+
+/* Scroll halus di seluruh aplikasi (naik-turun halaman terasa mulus) */
+html {
+  scroll-behavior: smooth; /* ✏️ BISA DIUBAH: ganti ke "auto" kalau mau scroll instan */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  /* ✏️ BISA DIUBAH: font aplikasi. */
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--teks);
+  min-height: 100vh;
+  /* Latar gradasi pastel yang lembut */
+  background: linear-gradient(135deg, #ffe3f1 0%, #e9defc 35%, #d3ecff 65%, #d9ffe9 100%);
+  background-attachment: fixed;
+  padding-bottom: 96px; /* ruang untuk nav bawah */
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- 2. GELEMBUNG LATAR (anime) ---------- */
+.latar { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+/* Gelembung bergerak pelan dengan transform saja (ringan di HP) */
+.orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; animation: melayang 12s ease-in-out infinite; will-change: transform; }
+.orb-1 { width: 280px; height: 280px; background: #ffb3e2; top: -60px; left: -80px; }
+.orb-2 { width: 240px; height: 240px; background: #c4b5fd; top: 30%; right: -90px; animation-delay: -4s; }
+.orb-3 { width: 220px; height: 220px; background: #93c5fd; bottom: 10%; left: -70px; animation-delay: -8s; }
+.orb-4 { width: 180px; height: 180px; background: #86efac; bottom: -40px; right: 20%; animation-delay: -2s; }
+.orb-5 { width: 150px; height: 150px; background: #fcd34d; top: 55%; left: 35%; animation-delay: -6s; }
+@keyframes melayang { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(20px, -24px) scale(1.08); } }
+
+/* ---------- 3. HEADER ---------- */
+.header { max-width: 520px; margin: 0 auto; padding: 20px 16px 8px; }
+.header-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.header h1 {
+  font-size: 1.45rem; line-height: 1.2;
+  background: var(--gradasi-utama);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.subtitle { color: var(--teks-muda); font-size: 0.9rem; margin-top: 2px; }
+.avatar {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 1.7rem; background: var(--kaca-kuat); border: 1px solid var(--garis-kaca);
+  box-shadow: var(--bayangan-kecil); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  flex-shrink: 0; transition: transform .25s ease;
+}
+.avatar:hover { transform: rotate(-8deg) scale(1.08); }
+
+/* Navigasi bulan */
+.month-nav { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.month-nav button {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--garis-kaca);
+  background: var(--kaca); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  font-size: 1.3rem; color: var(--teks); cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.month-nav button:hover { transform: scale(1.1); box-shadow: var(--bayangan-kecil); }
+.month-nav button:active { transform: scale(0.92); }
+#labelBulan { font-weight: 700; font-size: 1.05rem; min-width: 150px; text-align: center; }
+
+/* ---------- 4. LAYOUT UTAMA ---------- */
+.container { max-width: 520px; margin: 0 auto; padding: 12px 16px 24px; }
+.page { display: none; }
+.page.aktif { display: block; }
+h2 { font-size: 1.15rem; margin-bottom: 10px; }
+h3 { font-size: 1.05rem; }
+h4 { font-size: 0.95rem; margin: 14px 0 8px; }
+
+/* ---------- 5. KARTU KACA (liquid glass) ---------- */
+.card {
+  background: var(--kaca);
+  border: 1px solid var(--garis-kaca);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: var(--bayangan);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  position: relative;
+  overflow: hidden;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+/* Kilau kaca di tepi atas kartu */
+.card::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .9), transparent);
+  pointer-events: none;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(147, 112, 219, .32); }
+
+/* Kartu kekayaan bersih: gradasi cerah */
+.kartu-bersih {
+  background: linear-gradient(135deg, rgba(255, 122, 217, .88), rgba(167, 139, 250, .88) 55%, rgba(96, 165, 250, .88));
+  color: #fff; border-color: rgba(255, 255, 255, .6);
+}
+.kartu-bersih .label-kecil { color: rgba(255, 255, 255, .88); }
+.angka-besar { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; }
+.label-kecil { font-size: 0.82rem; color: var(--teks-muda); }
+.tengah { text-align: center; }
+.kosong { text-align: center; color: var(--teks-muda); padding: 24px 12px; font-size: 0.92rem; }
+
+/* ---------- 6. SKOR KESEHATAN ---------- */
+.skor-wrap { position: relative; width: 150px; height: 150px; margin: 8px auto 4px; }
+.cincin { width: 150px; height: 150px; transform: rotate(-90deg); }
+.cincin-bg { fill: none; stroke: rgba(255, 255, 255, .65); stroke-width: 11; }
+.cincin-isi { fill: none; stroke: url(#gradSkor); stroke-width: 11; stroke-linecap: round; stroke-dasharray: 326.7; stroke-dashoffset: 326.7; transition: stroke-dashoffset .9s cubic-bezier(.22, 1, .36, 1); }
+.skor-tengah { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.skor-tengah span { font-size: 2rem; font-weight: 800; }
+.skor-tengah small { color: var(--teks-muda); }
+.skor-tengah p { font-weight: 700; color: var(--ungu); margin-top: 2px; }
+.faktor { list-style: none; margin-top: 10px; }
+.faktor li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 2px; border-bottom: 1px dashed rgba(124, 106, 148, .25); font-size: 0.92rem; }
+.faktor li:last-child { border-bottom: none; }
+.faktor b { font-weight: 700; }
+
+/* ---------- 7. ARUS KAS & GRAFIK ---------- */
+.arus-kas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.arus { background: rgba(255, 255, 255, .45); border: 1px solid var(--garis-kaca); border-radius: var(--radius-kecil); padding: 12px; }
+.angka-masuk { color: #059669; font-weight: 800; font-size: 1.05rem; }
+.angka-keluar { color: #e11d48; font-weight: 800; font-size: 1.05rem; }
+.sisa { margin-top: 12px; font-weight: 700; text-align: center; }
+
+.grafik { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding-top: 10px; }
+.kolom-grafik { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.pasangan-bar { display: flex; align-items: flex-end; gap: 3px; height: 110px; }
+.bar { width: 12px; border-radius: 6px 6px 2px 2px; min-height: 3px; transition: height .7s cubic-bezier(.22, 1, .36, 1); }
+.bar.masuk { background: linear-gradient(180deg, #6ee7b7, #059669); }
+.bar.keluar { background: linear-gradient(180deg, #fda4af, #e11d48); }
+.label-grafik { font-size: 0.72rem; color: var(--teks-muda); }
+
+/* ---------- 8. DAFTAR (transaksi, dompet, tujuan, anggaran, kategori) ---------- */
+.daftar { list-style: none; }
+.barang {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--kaca); border: 1px solid var(--garis-kaca);
+  border-radius: var(--radius-kecil); padding: 12px 14px; margin-bottom: 10px;
+  box-shadow: var(--bayangan-kecil);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: transform .2s ease, box-shadow .2s ease;
+  cursor: pointer;
+}
+.barang:hover { transform: translateY(-2px); box-shadow: var(--bayangan); }
+.barang:active { transform: scale(0.98); }
+.ikon-bulat { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 1.3rem; color: #fff; flex-shrink: 0; overflow: hidden; background: var(--gradasi-utama); }
+.ikon-bulat img { width: 100%; height: 100%; object-fit: cover; }
+.barang-tengah { flex: 1; min-width: 0; }
+.barang-tengah b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barang-tengah small { color: var(--teks-muda); font-size: 0.8rem; }
+.nominal { font-weight: 800; white-space: nowrap; }
+.nominal.masuk { color: #059669; }
+.nominal.keluar { color: #e11d48; }
+.tombol-aksi-kecil { border: none; background: rgba(255, 255, 255, .6); border-radius: 999px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer; color: var(--teks); transition: transform .2s ease; }
+.tombol-aksi-kecil:hover { transform: scale(1.06); }
+.tombol-aksi-kecil.hapus { color: #e11d48; }
+
+/* Judul grup tanggal di daftar transaksi */
+.judul-hari { font-weight: 700; font-size: 0.9rem; color: var(--teks-muda); margin: 16px 2px 8px; }
+
+/* Progress bar (anggaran & tujuan) */
+.bar-latar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .65); border: 1px solid var(--garis-kaca); overflow: hidden; margin-top: 8px; }
+.bar-isi { height: 100%; border-radius: 999px; background: var(--gradasi-utama); width: 0; transition: width .8s cubic-bezier(.22, 1, .36, 1); }
+.bar-isi.lewat { background: var(--gradasi-keluar); }
+.peringatan { color: #e11d48; font-size: 0.82rem; font-weight: 700; margin-top: 6px; }
+.info-baris { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--teks-muda); margin-top: 6px; }
+
+/* ---------- 9. TOMBOL & INPUT ---------- */
+.tombol {
+  display: block; width: 100%; border: none; border-radius: 999px; padding: 13px 18px;
+  font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff;
+  background: var(--gradasi-utama); box-shadow: 0 6px 20px rgba(167, 139, 250, .45);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.tombol:hover { transform: translateY(-1px) scale(1.01); filter: brightness(1.05); }
+.tombol:active { transform: scale(0.96); }
+.tombol-simpan { margin-top: 14px; }
+.tombol-batal { background: rgba(255, 255, 255, .6); color: var(--teks); box-shadow: none; border: 1px solid var(--garis-kaca); }
+.tombol-hapus { background: linear-gradient(135deg, #fb7185, #e11d48); margin-top: 10px; box-shadow: 0 6px 20px rgba(225, 29, 72, .35); }
+.tombol-catatan { margin: 12px 0; background: linear-gradient(135deg, #fbbf24, #fb7185); box-shadow: 0 6px 20px rgba(251, 113, 133, .4); }
+.tombol-kecil {
+  border: 1px solid var(--garis-kaca); background: var(--kaca-kuat); border-radius: 999px;
+  padding: 8px 14px; font-size: 0.88rem; font-weight: 700; color: var(--teks); cursor: pointer;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.tombol-kecil:hover { transform: scale(1.05); box-shadow: var(--bayangan-kecil); }
+.tombol-kecil:active { transform: scale(0.94); }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="search"], input[type="url"], select, textarea {
+  width: 100%; border: 1px solid var(--garis-kaca); background: rgba(255, 255, 255, .7);
+  border-radius: var(--radius-kecil); padding: 12px 14px; font-size: 1rem; color: var(--teks);
+  margin-top: 6px; outline: none; transition: border-color .2s ease, box-shadow .2s ease;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+input:focus, select:focus { border-color: var(--ungu); box-shadow: 0 0 0 3px rgba(167, 139, 250, .25); }
+label { display: block; font-size: 0.92rem; font-weight: 600; margin-top: 14px; }
+#cariTransaksi { margin: 4px 0 2px; }
+
+.pilihan-jenis { display: flex; gap: 8px; margin-top: 6px; }
+.jenis { flex: 1; border: 1px solid var(--garis-kaca); background: rgba(255, 255, 255, .55); border-radius: 999px; padding: 11px; font-weight: 700; font-size: 0.95rem; color: var(--teks); cursor: pointer; transition: transform .18s ease, background .18s ease, color .18s ease; }
+.jenis:active { transform: scale(0.96); }
+.jenis.aktif-keluar { background: var(--gradasi-keluar); color: #fff; border-color: transparent; }
+.jenis.aktif-masuk { background: var(--gradasi-masuk); color: #fff; border-color: transparent; }
+
+.baris-judul { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.baris-judul h2 { margin-bottom: 0; }
+.baris-tombol { display: flex; gap: 10px; margin-top: 12px; }
+.baris-tombol .tombol { margin-top: 0; }
+.baris-link { display: flex; gap: 8px; align-items: flex-start; }
+.baris-link input { flex: 1; margin-top: 0; }
+.baris-link .tombol-kecil { margin-top: 6px; white-space: nowrap; }
+
+/* Pilihan warna dompet */
+.pilihan-warna { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.pilihan-warna button { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: transform .18s ease; }
+.pilihan-warna button:hover { transform: scale(1.12); }
+.pilihan-warna button.pilih { border-color: #fff; box-shadow: 0 0 0 2px var(--ungu); transform: scale(1.12); }
+
+/* Foto dompet */
+.foto-dompet { border: 1px dashed rgba(124, 106, 148, .4); border-radius: var(--radius-kecil); padding: 12px; margin-top: 14px; }
+.foto-dompet legend { font-weight: 700; font-size: 0.92rem; padding: 0 6px; }
+.pratinjau-foto { width: 72px; height: 72px; border-radius: 50%; background: rgba(255, 255, 255, .6); border: 1px solid var(--garis-kaca); display: grid; place-items: center; font-size: 0.8rem; color: var(--teks-muda); text-align: center; overflow: hidden; margin: 6px 0 10px; }
+.pratinjau-foto img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- 10. NAVIGASI BAWAH (pil kaca mengambang) ---------- */
+.nav-bawah {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px;
+  width: min(94vw, 680px);
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  background: rgba(255, 255, 255, .65); border: 1px solid var(--garis-kaca);
+  border-radius: 999px; padding: 6px; box-shadow: var(--bayangan);
+  backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  z-index: 50;
+}
+.nav-bawah button { border: none; background: transparent; font-size: 1.25rem; color: var(--teks-muda); cursor: pointer; padding: 6px 2px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 1px; transition: transform .18s ease, color .18s ease, background .18s ease; }
+.nav-bawah button span { font-size: 0.62rem; font-weight: 700; }
+.nav-bawah button:hover { transform: translateY(-2px); color: var(--teks); }
+.nav-bawah button:active { transform: scale(0.9); }
+.nav-bawah button.nav-aktif { color: #fff; background: var(--gradasi-utama); box-shadow: 0 4px 14px rgba(167, 139, 250, .5); }
+.nav-bawah button.nav-tambah { font-size: 1.7rem; font-weight: 800; color: #fff; background: var(--gradasi-utama); border-radius: 50%; width: 48px; height: 48px; margin: -14px auto 0; justify-content: center; box-shadow: 0 8px 20px rgba(255, 122, 217, .5); line-height: 1; }
+
+/* ---------- 11. MODAL ---------- */
+.modal { position: fixed; inset: 0; background: rgba(59, 45, 77, .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; z-index: 100; padding: 0; }
+.modal[hidden] { display: none; }
+.modal-konten {
+  background: rgba(255, 255, 255, .82); border: 1px solid var(--garis-kaca);
+  border-radius: 28px 28px 0 0; padding: 18px 18px 28px; width: 100%; max-width: 520px;
+  max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; /* momentum scroll yang mulus di iOS */
+  box-shadow: 0 -8px 40px rgba(147, 112, 219, .35);
+  backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  animation: modalNaik .35s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes modalNaik { from { transform: translateY(48px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.tombol-tutup { border: none; background: rgba(255, 255, 255, .65); width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; cursor: pointer; color: var(--teks); transition: transform .18s ease; }
+.tombol-tutup:hover { transform: rotate(90deg) scale(1.08); }
+
+/* Draf Catat Cepat */
+#drafCatatCepat { margin-top: 14px; background: rgba(255, 255, 255, .55); border: 1px solid var(--garis-kaca); border-radius: var(--radius-kecil); padding: 12px; }
+#isiDraf p { font-size: 0.92rem; padding: 3px 0; }
+
+/* ---------- 12. TOAST (pesan kecil "Tersimpan ✓") ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%);
+  background: rgba(255, 255, 255, .85); border: 1px solid var(--garis-kaca);
+  border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 0.92rem;
+  box-shadow: var(--bayangan); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  z-index: 200; pointer-events: none; white-space: nowrap;
+}
+
+/* ---------- 13. RESPONSIVE: TABLET ---------- */
+@media (min-width: 700px) {
+  .container { max-width: 720px; }
+  .header { max-width: 720px; }
+  .header h1 { font-size: 1.7rem; }
+  /* Daftar dompet, tujuan, dan anggaran jadi 2 kolom */
+  #daftarDompet, #daftarTujuan, #daftarAnggaran { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #daftarDompet .barang, #daftarTujuan .barang, #daftarAnggaran .barang { margin-bottom: 0; }
+  .modal { align-items: center; }
+  .modal-konten { border-radius: 28px; margin-bottom: 24px; }
+}
+
+/* ---------- 14. RESPONSIVE: DESKTOP ---------- */
+@media (min-width: 1024px) {
+  .container { max-width: 1080px; }
+  .header { max-width: 1080px; padding-top: 28px; }
+  /* Beranda jadi grid 2 kolom di desktop */
+  #page-beranda.aktif { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  #page-beranda .card { margin-bottom: 0; }
+  #page-beranda .kartu-bersih { grid-column: 1 / -1; }
+  /* Daftar transaksi lebih lega di desktop */
+  #page-transaksi.aktif { max-width: 760px; margin: 0 auto; }
+  #daftarDompet, #daftarTujuan, #daftarAnggaran { grid-template-columns: 1fr 1fr 1fr; }
+  .nav-bawah { width: min(94vw, 720px); }
+}
+
+/* ---------- 15. HORMATI PENGATURAN "KURANGI GERAKAN" DI HP ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
