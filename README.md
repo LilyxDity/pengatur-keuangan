@@ -13,6 +13,7 @@ Dibuat oleh Lucy untuk pangeran ucup alias Adit (lilyxdity).
 - **Anggaran** — batas bulanan per kategori pengeluaran, progress bar, dan peringatan kalau hampir habis atau lewat batas.
 - **Tujuan Tabungan** — nama, target, tenggat, progres, estimasi setoran per bulan, tambah/ambil tabungan.
 - **Kategori** — pemasukan & pengeluaran dengan ikon emoji, bisa tambah/ubah/hapus.
+- **Reset Data** — tombol "Reset Data…" di bagian bawah Beranda. Dua pilihan: hapus transaksi saja (dompet, anggaran, tujuan, kategori tetap ada; saldo kembali ke saldo awal) atau reset semua data (kategori kembali ke bawaan). Harus ketik `RESET` untuk konfirmasi, karena data yang dihapus tidak bisa dikembalikan.
 - **Animasi & scroll halus** — transisi tab, kartu masuk, angka naik, progress bar bergerak (pakai GSAP lewat CDN, tetap ringan di HP), dan scroll yang mulus di seluruh aplikasi.
 
 ## Cara menjalankan

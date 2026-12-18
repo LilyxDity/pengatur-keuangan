@@ -1214,7 +1214,59 @@ function simpanDraf() {
   tampilToast('Transaksi tersimpan ✨');
 }
 
-/* ---------- 21. IKAT SEMUA TOMBOL & FORM ---------- */
+/* ---------- 21. RESET DATA ---------- */
+
+// Pilihan reset yang sedang dipilih: 'transaksi' atau 'semua'.
+let modeReset = 'transaksi';
+
+// Tampilkan jumlah data yang akan dihapus sesuai pilihan.
+function perbaruiInfoReset() {
+  $('opsiResetTransaksi').classList.toggle('terpilih', modeReset === 'transaksi');
+  $('opsiResetSemua').classList.toggle('terpilih', modeReset === 'semua');
+  if (modeReset === 'transaksi') {
+    $('infoReset').textContent =
+      'Yang dihapus: ' + state.transaksi.length + ' transaksi. ' +
+      'Dompet (' + state.dompet.length + '), anggaran (' + state.anggaran.length + '), ' +
+      'tujuan (' + state.tujuan.length + '), dan kategori (' + state.kategori.length + ') tetap ada.';
+  } else {
+    $('infoReset').textContent =
+      'Yang dihapus: ' + state.dompet.length + ' dompet, ' + state.transaksi.length + ' transaksi, ' +
+      state.anggaran.length + ' anggaran, dan ' + state.tujuan.length + ' tujuan. ' +
+      'Kategori (' + state.kategori.length + ') diganti kategori bawaan.';
+  }
+  // Tombol konfirmasi hanya aktif kalau sudah ketik RESET persis.
+  $('btnKonfirmasiReset').disabled = $('inputKonfirmasiReset').value.trim() !== 'RESET';
+}
+
+function bukaModalReset() {
+  modeReset = 'transaksi';
+  $('inputKonfirmasiReset').value = '';
+  perbaruiInfoReset();
+  bukaModal('modalReset');
+}
+
+function jalankanReset() {
+  if ($('inputKonfirmasiReset').value.trim() !== 'RESET') return;
+  if (modeReset === 'transaksi') {
+    // Hapus semua transaksi: saldo dompet otomatis kembali ke saldo awal
+    // (saldo dihitung dari saldoAwal + transaksi), tabungan tujuan ke 0.
+    state.transaksi = [];
+    state.tujuan.forEach(t => { t.terkumpul = 0; });
+    simpanState();
+    tutupModal('modalReset');
+    renderSemua();
+    tampilToast('Semua transaksi dihapus 🗑️');
+  } else {
+    // Reset semua: kembali seperti pertama kali aplikasi dibuka.
+    state = { dompet: [], transaksi: [], anggaran: [], tujuan: [], kategori: KATEGORI_BAWAAN.map(buatKategori) };
+    simpanState();
+    tutupModal('modalReset');
+    renderSemua();
+    tampilToast('Semua data direset 🗑️');
+  }
+}
+
+/* ---------- 22. IKAT SEMUA TOMBOL & FORM ---------- */
 
 function ikatEvent() {
   // Navigasi bawah
@@ -1315,6 +1367,13 @@ function ikatEvent() {
     perbaruiPratinjauFoto();
   });
 
+  // Reset data
+  $('btnResetData').addEventListener('click', bukaModalReset);
+  $('opsiResetTransaksi').addEventListener('click', () => { modeReset = 'transaksi'; perbaruiInfoReset(); });
+  $('opsiResetSemua').addEventListener('click', () => { modeReset = 'semua'; perbaruiInfoReset(); });
+  $('inputKonfirmasiReset').addEventListener('input', perbaruiInfoReset);
+  $('btnKonfirmasiReset').addEventListener('click', jalankanReset);
+
   // Form anggaran, tujuan, tabung, kategori
   $('formAnggaran').addEventListener('submit', simpanFormAnggaran);
   $('formTujuan').addEventListener('submit', simpanFormTujuan);
@@ -1323,7 +1382,7 @@ function ikatEvent() {
   $('formKategori').addEventListener('submit', simpanFormKategori);
 }
 
-/* ---------- 22. MULAI APLIKASI ---------- */
+/* ---------- 23. MULAI APLIKASI ---------- */
 
 muatState();
 perbaruiLabelBulan();

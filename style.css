@@ -334,3 +334,21 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-top: 14px; 
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- 16. RESET DATA ---------- */
+/* Dua pilihan reset di modal: tombol besar yang bisa dipilih. */
+.pilihan-reset { display: grid; gap: 10px; margin: 10px 0; }
+.opsi-reset {
+  text-align: left; border: 2px solid var(--garis-kaca); background: rgba(255, 255, 255, .6);
+  border-radius: var(--radius-kecil); padding: 12px 14px; cursor: pointer; color: var(--teks);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: border-color .2s ease, background .2s ease;
+}
+.opsi-reset b { display: block; font-size: 1rem; margin-bottom: 4px; }
+.opsi-reset small { color: var(--teks-muda); font-size: 0.85rem; line-height: 1.45; }
+/* ✏️ BISA DIUBAH: warna garis pilihan reset yang sedang dipilih. */
+.opsi-reset.terpilih { border-color: #e11d48; background: rgba(255, 228, 235, .75); }
+#infoReset { margin: 6px 0; font-size: 0.92rem; }
+.peringatan-reset { color: #be123c; font-size: 0.92rem; margin: 6px 0 12px; }
+/* Tombol reset yang belum bisa ditekan (belum ketik RESET) terlihat pudar. */
+#btnKonfirmasiReset:disabled { opacity: .45; cursor: not-allowed; transform: none; filter: grayscale(.4); }

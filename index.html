@@ -106,6 +106,13 @@
       <h2>Pengeluaran per Kategori</h2>
       <ul class="daftar" id="pengeluaranKategori"></ul>
     </div>
+
+    <!-- Reset data: hapus transaksi saja, atau reset semua data -->
+    <div class="card">
+      <h2>Reset Data</h2>
+      <p class="label-kecil">Mau mulai dari nol? Kamu bisa menghapus transaksi saja, atau mereset semua data.</p>
+      <button class="tombol tombol-hapus" id="btnResetData">Reset Data…</button>
+    </div>
   </section>
 
   <!-- ======== HALAMAN: TRANSAKSI ======== -->
@@ -367,6 +374,37 @@
     </form>
     <h4>Daftar kategori</h4>
     <ul class="daftar" id="daftarKategori"></ul>
+  </div>
+</div>
+
+<!-- ======== MODAL: RESET DATA ======== -->
+<div class="modal" id="modalReset" hidden>
+  <div class="modal-konten">
+    <div class="modal-header">
+      <h3>⚠️ Reset Data</h3>
+      <button class="tombol-tutup" data-tutup="modalReset">✕</button>
+    </div>
+    <p class="label-kecil">Pilih yang mau dihapus:</p>
+    <!-- ✏️ BISA DIUBAH: teks dua pilihan reset di bawah ini. -->
+    <div class="pilihan-reset">
+      <button type="button" class="opsi-reset terpilih" id="opsiResetTransaksi">
+        <b>Hapus transaksi saja</b>
+        <small>Dompet, anggaran, tujuan, dan kategori tetap ada. Saldo dompet kembali ke saldo awal, tabungan tujuan kembali ke Rp 0.</small>
+      </button>
+      <button type="button" class="opsi-reset" id="opsiResetSemua">
+        <b>Reset semua data</b>
+        <small>Semua dompet, transaksi, anggaran, dan tujuan dihapus. Kategori kembali ke bawaan.</small>
+      </button>
+    </div>
+    <p id="infoReset"></p>
+    <p class="peringatan-reset">⚠️ Data yang dihapus <b>tidak bisa dikembalikan</b>.</p>
+    <label>Ketik <b>RESET</b> untuk konfirmasi
+      <input type="text" id="inputKonfirmasiReset" placeholder="RESET" autocomplete="off" autocapitalize="characters">
+    </label>
+    <div class="baris-tombol">
+      <button class="tombol tombol-batal" data-tutup="modalReset">Batal</button>
+      <button class="tombol tombol-hapus" id="btnKonfirmasiReset" disabled>Ya, Reset</button>
+    </div>
   </div>
 </div>
 
