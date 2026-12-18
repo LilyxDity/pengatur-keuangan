@@ -87,7 +87,12 @@ function muatState() {
 }
 
 function simpanState() {
-  localStorage.setItem(KUNCI_SIMpan, JSON.stringify(state));
+  try {
+    localStorage.setItem(KUNCI_SIMpan, JSON.stringify(state));
+  } catch (e) {
+    // Penyimpanan browser penuh (biasanya karena banyak foto dompet).
+    alert('Penyimpanan aplikasi penuh, data terakhir belum tersimpan. Hapus foto dompet yang tidak dipakai atau reset data, lalu coba lagi.');
+  }
 }
 
 function buatKategori(k) {
@@ -680,7 +685,12 @@ function bukaModal(id) {
   if (konten) konten.scrollTo({ top: 0, behavior: KURANGI_GERAK ? 'auto' : 'smooth' });
 }
 
-function tutupModal(id) { $(id).hidden = true; }
+function tutupModal(id) {
+  $(id).hidden = true;
+  // Form dompet selalu dibersihkan saat ditutup, supaya pemakaian
+  // berikutnya (mis. tambah foto pakai link lagi) mulai dari nol.
+  if (id === 'modalDompet') bersihkanFormDompet();
+}
 
 /* ---------- 15. FORM TRANSAKSI (tambah & ubah) ---------- */
 
@@ -786,6 +796,27 @@ function simpanFormTransaksi(e) {
 let fotoDompetSementara = null; // data URL foto yang sedang dipilih di form
 let warnaDompetDipilih = WARNA_DOMPET[1];
 let dompetLama = null;
+let linkFotoTerakhir = ''; // link foto terakhir yang diterapkan di form ini
+let generasiFormDompet = 0; // naik tiap form dibuka/dibersihkan; hasil ambil foto lama diabaikan
+
+// Bersihkan SEMUA state form dompet (dipakai setelah simpan / hapus / tutup).
+// Tanpa ini, tambah foto pakai link yang kedua bisa diam saja atau
+// memakai sisa foto/link dari pemakaian pertama.
+function bersihkanFormDompet() {
+  generasiFormDompet++;
+  fotoDompetSementara = null;
+  dompetLama = null;
+  linkFotoTerakhir = '';
+  const form = $('formDompet');
+  if (form) form.reset();
+  const link = $('dompetFotoLink');
+  if (link) link.value = '';
+  const file = $('dompetFotoFile');
+  if (file) file.value = '';
+  const tombol = $('btnPakaiLinkFoto');
+  if (tombol) { tombol.disabled = false; tombol.textContent = 'Pakai Link'; }
+  perbaruiPratinjauFoto();
+}
 
 function renderPilihanWarna() {
   $('pilihanWarnaDompet').innerHTML = WARNA_DOMPET.map(w =>
@@ -812,6 +843,8 @@ function perbaruiPratinjauFoto() {
 }
 
 function bukaFormDompet(id) {
+  generasiFormDompet++;
+  linkFotoTerakhir = '';
   dompetLama = id ? cariDompet(id) : null;
   $('formDompet').reset();
   if (dompetLama) {
@@ -842,6 +875,10 @@ function bukaFormDompet(id) {
 function perkecilGambar(sumber) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    // Batas waktu: kalau gambar tidak kunjung termuat, gagal dengan
+    // pesan panduan — jangan menggantung tanpa kabar.
+    const batasWaktu = setTimeout(() => reject(new Error(PANDUAN_LINK_FOTO)), 20000);
+    const selesai = (fn, nilai) => { clearTimeout(batasWaktu); fn(nilai); };
     img.onload = () => {
       // SVG kadang tidak punya ukuran alami; pakai ukuran ikon sebagai patokan.
       const lebarAsli = img.naturalWidth || FOTO_MAX_PX;
@@ -854,13 +891,13 @@ function perkecilGambar(sumber) {
       kanvas.getContext('2d').drawImage(img, 0, 0, w, h);
       try {
         // PNG supaya latar transparan logo tetap awet.
-        resolve(kanvas.toDataURL('image/png'));
+        selesai(resolve, kanvas.toDataURL('image/png'));
       } catch (e) {
         // Kanvas "tercemar" CORS: gambar dari server lain tidak boleh disalin.
-        reject(new Error('CORS'));
+        selesai(reject, new Error('CORS'));
       }
     };
-    img.onerror = () => reject(new Error('File bukan gambar.'));
+    img.onerror = () => selesai(reject, new Error('File bukan gambar.'));
     img.src = sumber;
   });
 }
@@ -906,19 +943,21 @@ function linkHalamanWeb(url) {
 // (ikon tetap tampil dari link-nya); gagal muat -> error panduan.
 function muatGambarDariURL(url) {
   return new Promise((resolve, reject) => {
+    const batasWaktu = setTimeout(() => reject(new Error(PANDUAN_LINK_FOTO)), 20000);
+    const selesai = (fn, nilai) => { clearTimeout(batasWaktu); fn(nilai); };
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      perkecilGambar(url).then(resolve, (err) => {
-        if (err && err.message === 'CORS') resolve(url);
-        else reject(new Error(PANDUAN_LINK_FOTO));
+      perkecilGambar(url).then((hasil) => selesai(resolve, hasil), (err) => {
+        if (err && err.message === 'CORS') selesai(resolve, url);
+        else selesai(reject, new Error(PANDUAN_LINK_FOTO));
       });
     };
     img.onerror = () => {
       // Muat ulang tanpa CORS: kalau tampil, simpan URL-nya saja.
       const img2 = new Image();
-      img2.onload = () => resolve(url);
-      img2.onerror = () => reject(new Error(PANDUAN_LINK_FOTO));
+      img2.onload = () => selesai(resolve, url);
+      img2.onerror = () => selesai(reject, new Error(PANDUAN_LINK_FOTO));
       img2.src = url;
     };
     img.src = url;
@@ -1397,7 +1436,7 @@ function ikatEvent() {
     b.addEventListener('click', () => tutupModal(b.dataset.tutup));
   });
   document.querySelectorAll('.modal').forEach(m => {
-    m.addEventListener('click', (e) => { if (e.target === m) m.hidden = true; });
+    m.addEventListener('click', (e) => { if (e.target === m) tutupModal(m.id); });
   });
 
   // Form transaksi + pilihan jenis
@@ -1421,25 +1460,34 @@ function ikatEvent() {
     e.target.value = '';
   });
   // Tempel link langsung diterapkan, tanpa harus menekan "Pakai Link".
-  let linkFotoTerakhir = '';
   async function terapkanLinkFoto() {
     const url = $('dompetFotoLink').value.trim();
     if (!url || url === linkFotoTerakhir) return;
     linkFotoTerakhir = url;
+    const generasi = generasiFormDompet;
     const tombol = $('btnPakaiLinkFoto');
     tombol.disabled = true;
     tombol.textContent = 'Mengambil…';
     try {
-      fotoDompetSementara = await ambilFotoDariLink(url);
+      const hasil = await ambilFotoDariLink(url);
+      if (generasi !== generasiFormDompet) return; // form sudah ditutup/dibuka lagi
+      fotoDompetSementara = hasil;
       perbaruiPratinjauFoto();
       tampilToast('Foto dari link tersimpan 📸');
     } catch (err) {
+      if (generasi !== generasiFormDompet) return;
       linkFotoTerakhir = '';
       $('pratinjauFotoDompet').textContent = 'Link gagal 😢';
-      alert(err.message || 'Link foto gagal diambil. Coba link lain atau unduh dulu fotonya.');
+      // Semua kegagalan foto tampil sebagai panduan Bahasa Indonesia,
+      // tidak pernah pesan error generik berbahasa Inggris.
+      const pesan = (err && err.message) || '';
+      alert(/link|foto|gambar|ukuran/i.test(pesan) ? pesan : PANDUAN_LINK_FOTO);
+    } finally {
+      if (generasi === generasiFormDompet) {
+        tombol.disabled = false;
+        tombol.textContent = 'Pakai Link';
+      }
     }
-    tombol.disabled = false;
-    tombol.textContent = 'Pakai Link';
   }
   $('btnPakaiLinkFoto').addEventListener('click', () => {
     if (!$('dompetFotoLink').value.trim()) { alert('Tempel dulu link fotonya.'); return; }
@@ -1450,6 +1498,8 @@ function ikatEvent() {
   $('dompetFotoLink').addEventListener('change', terapkanLinkFoto);
   $('btnHapusFotoDompet').addEventListener('click', () => {
     fotoDompetSementara = null;
+    linkFotoTerakhir = '';
+    $('dompetFotoLink').value = '';
     perbaruiPratinjauFoto();
   });
 

@@ -11,6 +11,9 @@
 
 /* ---------- 1. PENGATURAN DASAR ---------- */
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* Elemen hidden benar-benar sembunyi (tombol .tombol display:block
+   tidak boleh mengalahkan atribut hidden). */
+[hidden] { display: none !important; }
 
 /* ✏️ BISA DIUBAH: palet warna utama aplikasi. */
 :root {
@@ -48,7 +51,7 @@ body {
   /* Latar gradasi pastel yang lembut */
   background: linear-gradient(135deg, #ffe3f1 0%, #e9defc 35%, #d3ecff 65%, #d9ffe9 100%);
   background-attachment: fixed;
-  padding-bottom: 96px; /* ruang untuk nav bawah */
+  padding-bottom: calc(110px + env(safe-area-inset-bottom)); /* ruang untuk nav bawah, konten tidak tenggelam di belakangnya */
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
@@ -94,7 +97,7 @@ body {
 #labelBulan { font-weight: 700; font-size: 1.05rem; min-width: 150px; text-align: center; }
 
 /* ---------- 4. LAYOUT UTAMA ---------- */
-.container { max-width: 520px; margin: 0 auto; padding: 12px 16px 24px; }
+.container { max-width: 520px; margin: 0 auto; padding: 12px 16px calc(32px + env(safe-area-inset-bottom)); }
 .page { display: none; }
 .page.aktif { display: block; }
 h2 { font-size: 1.15rem; margin-bottom: 10px; }
@@ -241,7 +244,7 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-top: 14px; 
 .baris-tombol { display: flex; gap: 10px; margin-top: 12px; }
 .baris-tombol .tombol { margin-top: 0; }
 .baris-link { display: flex; gap: 8px; align-items: flex-start; }
-.baris-link input { flex: 1; margin-top: 0; }
+.baris-link input { flex: 1; min-width: 0; margin-top: 0; } /* min-width:0 supaya tidak meluber di HP sempit */
 .baris-link .tombol-kecil { margin-top: 6px; white-space: nowrap; }
 
 /* Pilihan warna dompet */
@@ -258,7 +261,7 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-top: 14px; 
 
 /* ---------- 10. NAVIGASI BAWAH (pil kaca mengambang) ---------- */
 .nav-bawah {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px;
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom));
   width: min(94vw, 680px);
   display: grid; grid-template-columns: repeat(6, 1fr);
   background: rgba(255, 255, 255, .65); border: 1px solid var(--garis-kaca);
@@ -278,15 +281,22 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-top: 14px; 
 .modal[hidden] { display: none; }
 .modal-konten {
   background: rgba(255, 255, 255, .82); border: 1px solid var(--garis-kaca);
-  border-radius: 28px 28px 0 0; padding: 18px 18px 28px; width: 100%; max-width: 520px;
-  max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 28px 28px 0 0; padding: 18px 18px calc(20px + env(safe-area-inset-bottom)); width: 100%; max-width: 520px;
+  max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch; /* momentum scroll yang mulus di iOS */
   box-shadow: 0 -8px 40px rgba(147, 112, 219, .35);
   backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5);
   animation: modalNaik .35s cubic-bezier(.22, 1, .36, 1);
 }
 @keyframes modalNaik { from { transform: translateY(48px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  /* Judul sheet selalu terlihat di atas walau isi form di-scroll. */
+  position: sticky; top: -18px; z-index: 6;
+  margin: -18px -18px 6px; padding: 16px 18px 10px;
+  background: rgba(255, 255, 255, .88); border-radius: 28px 28px 0 0;
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+}
 .tombol-tutup { border: none; background: rgba(255, 255, 255, .65); width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; cursor: pointer; color: var(--teks); transition: transform .18s ease; }
 .tombol-tutup:hover { transform: rotate(90deg) scale(1.08); }
 
@@ -352,3 +362,35 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-top: 14px; 
 .peringatan-reset { color: #be123c; font-size: 0.92rem; margin: 6px 0 12px; }
 /* Tombol reset yang belum bisa ditekan (belum ketik RESET) terlihat pudar. */
 #btnKonfirmasiReset:disabled { opacity: .45; cursor: not-allowed; transform: none; filter: grayscale(.4); }
+
+/* ---------- 17. RESPONSIVE HP: TOMBOL SIMPAN SELALU TERLIHAT ---------- */
+/* Tombol Simpan di form (dompet, transaksi, anggaran, tujuan, tabung)
+   lengket di bawah sheet, jadi tidak perlu scroll jauh untuk menyimpannya.
+   ✏️ BISA DIUBAH: jarak tombol dari tepi bawah sheet. */
+.modal-konten form:not(#formKategori) .tombol-simpan {
+  position: sticky; bottom: 0; z-index: 5;
+  box-shadow: 0 -6px 24px rgba(255, 255, 255, .65), 0 6px 20px rgba(167, 139, 250, .45);
+}
+/* Baris tombol (Reset, Catat Cepat) juga lengket di bawah. */
+.modal-konten .baris-tombol {
+  position: sticky; bottom: 0; z-index: 5; padding-top: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .88) 35%);
+}
+img, input, select, textarea { max-width: 100%; }
+
+/* HP sempit (±390px): cegah teks/tombol meluber keluar layar. */
+@media (max-width: 430px) {
+  .header { padding: 16px 14px 6px; }
+  .container { padding-left: 14px; padding-right: 14px; }
+  .card { padding: 16px 14px; }
+  .angka-besar { font-size: 1.6rem; overflow-wrap: anywhere; }
+  .nominal { font-size: .92rem; }
+  .barang { gap: 10px; padding: 11px 12px; }
+  .nav-bawah { width: calc(100vw - 16px); }
+  .nav-bawah button span { font-size: .58rem; }
+  .modal-konten { padding-left: 16px; padding-right: 16px; }
+  .modal-header { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  .baris-link { flex-wrap: wrap; }
+  .baris-link .tombol-kecil { margin-top: 0; }
+  .toast { max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+}
