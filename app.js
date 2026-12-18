@@ -53,7 +53,7 @@ const TARGET_DANA_DARURAT_BULAN = 6;
 
 // ✏️ BISA DIUBAH: ukuran foto dompet maksimal (px) & ukuran file maksimal (MB).
 const FOTO_MAX_PX = 256;
-const FOTO_MAX_MB = 2;
+const FOTO_MAX_MB = 8;
 
 /* ---------- 2. STATE (data aplikasi) ---------- */
 
@@ -839,20 +839,29 @@ function bukaFormDompet(id) {
 }
 
 // Perkecil gambar jadi maksimal FOTO_MAX_PX supaya localStorage tidak cepat penuh.
-function perkecilGambar(dataURL) {
+function perkecilGambar(sumber) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
-      const skala = Math.min(1, FOTO_MAX_PX / Math.max(img.width, img.height));
-      const w = Math.max(1, Math.round(img.width * skala));
-      const h = Math.max(1, Math.round(img.height * skala));
+      // SVG kadang tidak punya ukuran alami; pakai ukuran ikon sebagai patokan.
+      const lebarAsli = img.naturalWidth || FOTO_MAX_PX;
+      const tinggiAsli = img.naturalHeight || FOTO_MAX_PX;
+      const skala = Math.min(1, FOTO_MAX_PX / Math.max(lebarAsli, tinggiAsli));
+      const w = Math.max(1, Math.round(lebarAsli * skala));
+      const h = Math.max(1, Math.round(tinggiAsli * skala));
       const kanvas = document.createElement('canvas');
       kanvas.width = w; kanvas.height = h;
       kanvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      resolve(kanvas.toDataURL('image/jpeg', 0.82));
+      try {
+        // PNG supaya latar transparan logo tetap awet.
+        resolve(kanvas.toDataURL('image/png'));
+      } catch (e) {
+        // Kanvas "tercemar" CORS: gambar dari server lain tidak boleh disalin.
+        reject(new Error('CORS'));
+      }
     };
     img.onerror = () => reject(new Error('File bukan gambar.'));
-    img.src = dataURL;
+    img.src = sumber;
   });
 }
 
@@ -865,22 +874,88 @@ function fileKeDataURL(file) {
   });
 }
 
+// ✏️ BISA DIUBAH: panduan kalau link yang ditempel bukan link gambar langsung.
+const PANDUAN_LINK_FOTO =
+  'Link itu bukan link gambar langsung, jadi fotonya tidak bisa diambil.\n\n' +
+  'Cara dapat link yang benar:\n' +
+  '1. Di Google Images, tekan lama gambarnya, lalu pilih "Salin alamat gambar".\n' +
+  '2. Atau buka gambarnya di tab baru, lalu salin link di kolom alamat.\n' +
+  '3. Atau unduh fotonya, lalu pakai tombol Pilih Foto.\n\n' +
+  'Link gambar langsung biasanya dari server gambar (mis. googleusercontent.com) dan tidak harus berakhiran .jpg/.png.';
+
+// Deteksi link halaman web (bukan gambar): link pendek Google, halaman
+// pencarian gambar, dan halaman .html sejenisnya. Versi web ini murni
+// berjalan di browser (tanpa server), jadi link seperti ini tidak bisa
+// dibuka isinya — pengguna diarahkan menyalin alamat gambar langsung.
+function linkHalamanWeb(url) {
+  let u;
+  try { u = new URL(url); } catch (e) { return false; }
+  const host = u.hostname.toLowerCase();
+  const jalur = u.pathname.toLowerCase();
+  if (host === 'share.google') return true;
+  if (/(^|\.)google\.[a-z.]+$/.test(host) && jalur.startsWith('/search')) return true;
+  if (host.endsWith('bing.com') && jalur.startsWith('/images')) return true;
+  if (host.endsWith('duckduckgo.com') && u.searchParams.get('iax') === 'images') return true;
+  if (/\.(html?|php|aspx?)$/.test(jalur)) return true;
+  return false;
+}
+
+// Coba muat URL sebagai gambar langsung (tanpa peduli ekstensi file,
+// jadi link googleusercontent.com tanpa .jpg/.png tetap diterima).
+// Berhasil -> data URL hasil perkecilan; kanvas tercemar CORS -> URL asli
+// (ikon tetap tampil dari link-nya); gagal muat -> error panduan.
+function muatGambarDariURL(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      perkecilGambar(url).then(resolve, (err) => {
+        if (err && err.message === 'CORS') resolve(url);
+        else reject(new Error(PANDUAN_LINK_FOTO));
+      });
+    };
+    img.onerror = () => {
+      // Muat ulang tanpa CORS: kalau tampil, simpan URL-nya saja.
+      const img2 = new Image();
+      img2.onload = () => resolve(url);
+      img2.onerror = () => reject(new Error(PANDUAN_LINK_FOTO));
+      img2.src = url;
+    };
+    img.src = url;
+  });
+}
+
 // Ambil foto dari link, lalu simpan sebagai data URL (salinan) di aplikasi.
 // Jadi ikon dompet tetap tampil walau link aslinya nanti hilang.
+// Link gambar tanpa ekstensi (mis. googleusercontent.com) diterima;
+// SVG/AVIF diterima selama browser mendukungnya.
 async function ambilFotoDariLink(url) {
   if (!/^https?:\/\//i.test(url)) throw new Error('Link harus diawali http:// atau https://');
-  const res = await fetch(url);
-  if (!res.ok) throw new Error('Link tidak bisa diambil (kode ' + res.status + ').');
-  const blob = await res.blob();
-  if (!blob.type.startsWith('image/')) throw new Error('Link itu bukan gambar.');
-  if (blob.size > FOTO_MAX_MB * 1024 * 1024) throw new Error('Ukuran foto lebih dari ' + FOTO_MAX_MB + ' MB.');
-  const dataURL = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Gagal membaca gambar.'));
-    reader.readAsDataURL(blob);
-  });
-  return perkecilGambar(dataURL);
+  if (linkHalamanWeb(url)) throw new Error(PANDUAN_LINK_FOTO);
+  try {
+    const res = await fetch(url);
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob.type.startsWith('image/')) {
+        if (blob.size > FOTO_MAX_MB * 1024 * 1024) {
+          throw new Error('Ukuran foto lebih dari ' + FOTO_MAX_MB + ' MB. Coba foto yang lebih kecil atau unduh lalu pakai Pilih Foto.');
+        }
+        const dataURL = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Gagal membaca gambar.'));
+          reader.readAsDataURL(blob);
+        });
+        return await perkecilGambar(dataURL);
+      }
+      // Isinya halaman web, bukan gambar.
+      throw new Error(PANDUAN_LINK_FOTO);
+    }
+  } catch (err) {
+    if (err && /bukan link gambar langsung|Ukuran foto/.test(err.message || '')) throw err;
+    // fetch gagal (biasanya CORS): lanjut coba muat sebagai gambar.
+  }
+  return muatGambarDariURL(url);
 }
 
 function simpanFormDompet(e) {
@@ -1345,9 +1420,12 @@ function ikatEvent() {
     }
     e.target.value = '';
   });
-  $('btnPakaiLinkFoto').addEventListener('click', async () => {
+  // Tempel link langsung diterapkan, tanpa harus menekan "Pakai Link".
+  let linkFotoTerakhir = '';
+  async function terapkanLinkFoto() {
     const url = $('dompetFotoLink').value.trim();
-    if (!url) { alert('Tempel dulu link fotonya.'); return; }
+    if (!url || url === linkFotoTerakhir) return;
+    linkFotoTerakhir = url;
     const tombol = $('btnPakaiLinkFoto');
     tombol.disabled = true;
     tombol.textContent = 'Mengambil…';
@@ -1356,12 +1434,20 @@ function ikatEvent() {
       perbaruiPratinjauFoto();
       tampilToast('Foto dari link tersimpan 📸');
     } catch (err) {
+      linkFotoTerakhir = '';
       $('pratinjauFotoDompet').textContent = 'Link gagal 😢';
       alert(err.message || 'Link foto gagal diambil. Coba link lain atau unduh dulu fotonya.');
     }
     tombol.disabled = false;
     tombol.textContent = 'Pakai Link';
+  }
+  $('btnPakaiLinkFoto').addEventListener('click', () => {
+    if (!$('dompetFotoLink').value.trim()) { alert('Tempel dulu link fotonya.'); return; }
+    linkFotoTerakhir = '';
+    terapkanLinkFoto();
   });
+  $('dompetFotoLink').addEventListener('paste', () => setTimeout(terapkanLinkFoto, 50));
+  $('dompetFotoLink').addEventListener('change', terapkanLinkFoto);
   $('btnHapusFotoDompet').addEventListener('click', () => {
     fotoDompetSementara = null;
     perbaruiPratinjauFoto();

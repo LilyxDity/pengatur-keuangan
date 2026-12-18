@@ -7,7 +7,7 @@ Dibuat oleh Lucy untuk pangeran ucup alias Adit (lilyxdity).
 ## Fitur
 
 - **Beranda** — kekayaan bersih (total saldo semua dompet + tabungan tujuan), arus kas bulan ini vs bulan lalu, grafik 6 bulan, pengeluaran per kategori, dan **Skor Kesehatan Finansial 0–100** (rasio tabungan, dana darurat, disiplin anggaran, arus kas).
-- **Dompet** — banyak akun sekaligus: Bank, E-Wallet, Tunai, PayLater, Investasi. Saldo bergerak otomatis mengikuti transaksi. Foto dompet bisa dari galeri **atau tempel link foto** (disimpan sebagai salinan di aplikasi, jadi tetap tampil walau link aslinya hilang). Warna jadi cadangan kalau tanpa foto.
+- **Dompet** — banyak akun sekaligus: Bank, E-Wallet, Tunai, PayLater, Investasi. Saldo bergerak otomatis mengikuti transaksi. Foto dompet bisa dari galeri **atau tempel link foto** — link gambar langsung (termasuk tanpa ekstensi .jpg/.png, mis. googleusercontent.com; SVG/AVIF juga bisa, maksimal 8 MB) langsung diterapkan saat ditempel dan disimpan sebagai salinan di aplikasi. Link halaman pencarian gambar / link pendek Google tidak bisa dipakai; aplikasi menampilkan panduan cara menyalin alamat gambar langsung. Warna jadi cadangan kalau tanpa foto.
 - **Transaksi** — tambah, **ubah**, hapus, cari, dikelompokkan per hari, filter per bulan.
 - **Catat Cepat** — ketik bebas seperti `makan mie ayam 35k blu` atau `gaji 5jt bca`, aplikasi menebak jumlah, dompet, dan kategorinya, lalu tampilkan draf untuk diperiksa sebelum disimpan.
 - **Anggaran** — batas bulanan per kategori pengeluaran, progress bar, dan peringatan kalau hampir habis atau lewat batas.
